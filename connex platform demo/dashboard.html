@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Supplier Dashboard | Connex</title>
+  <link rel="icon" type="image/x-icon" href="asessts/icon.png">
+  <style>
+    :root{
+      --accent:#0ea5a0;
+      --accent-700:#0b8f86;
+      --muted:#64748b;
+      --bg:#f6fbfb;
+      --card:#ffffff;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Arial;
+      background-image: url('asessts/background_1.jpg');
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-attachment: fixed;
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased}
+    header{background:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 14px rgba(2,6,23,.06)}
+    .brand {display:flex;align-items:center;gap:12px}
+    .avatar{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7fe7d9);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px}
+    header h1{margin:0;font-size:18px;color:var(--accent)}
+    header .controls{display:flex;gap:8px;align-items:center}
+    .btn{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn-ghost{background:#fff;border:1px solid #e6eef4;padding:9px 12px;border-radius:10px;cursor:pointer}
+    main{max-width:1100px;margin:20px auto;padding:20px}
+    .top-row{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .stats{display:flex;gap:12px;align-items:center}
+    .stat{background:linear-gradient(180deg,#fff,#fbfffd);padding:12px;border-radius:10px;box-shadow:0 6px 20px rgba(2,6,23,.04);min-width:140px}
+    .stat .num{font-weight:700;font-size:20px}
+    .controls-row{display:flex;gap:10px;align-items:center}
+    .search {display:flex;gap:8px;align-items:center;background:white;padding:8px;border-radius:10px;border:1px solid #e6eef4}
+    .search input{border:0;outline:none;padding:8px 6px;width:240px}
+    select{padding:8px;border-radius:8px;border:1px solid #e6eef4;background:white}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+
+    /* product card */
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 22px rgba(2,6,23,.04);display:flex;flex-direction:column;gap:8px;transition:transform .18s ease,box-shadow .18s ease}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,.08)}
+    .product-img{width:100%;height:140px;object-fit:cover;border-radius:8px;background:#eef6f4}
+    .card h4{margin:0 0 4px;font-size:16px}
+    .meta{color:var(--muted);font-size:13px}
+    .card-footer{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:auto}
+    .actions{display:flex;gap:8px}
+    .action-btn{background:#fff;border:1px solid #e6eef4;padding:6px 8px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
+
+    /* empty state */
+    .empty{padding:40px;border-radius:12px;background:linear-gradient(180deg,#fff,#f9fffb);text-align:center;color:var(--muted);box-shadow:0 6px 20px rgba(2,6,23,.03)}
+    .illustration{width:180px;height:120px;margin:0 auto 12px;background:linear-gradient(90deg,#e8fffb,#f3fff9);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.45);z-index:60;padding:20px}
+    .modal.open{display:flex}
+    .modal-content{background:white;border-radius:12px;padding:18px;width:560px;max-width:98%;box-shadow:0 12px 44px rgba(2,6,23,.2);border:1px solid rgba(6,95,86,.06)}
+    .modal-grid{display:grid;grid-template-columns:1fr 140px;gap:12px}
+    .modal-grid .col{display:flex;flex-direction:column;gap:8px}
+    label{font-size:13px;color:#334155}
+    input[type='text'], input[type='number'], textarea{padding:10px;border-radius:8px;border:1px solid #e6eef4}
+    textarea{min-height:100px;resize:vertical}
+    .dropzone{border:2px dashed #e6eef4;border-radius:8px;padding:10px;display:flex;gap:12px;align-items:center;cursor:pointer;background:white}
+    .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .thumb{width:92px;height:74px;border-radius:8px;background:#eef6f4;display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden;border:1px solid #e6eef4;position:relative}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .thumb button{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:white;border:0;border-radius:6px;padding:2px 6px;cursor:pointer}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+    .btn-cancel{background:#f1f5f9;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
+
+    /* toast */
+    .toast{position:fixed;right:20px;bottom:20px;background:#111;color:white;padding:10px 14px;border-radius:8px;box-shadow:0 8px 30px rgba(2,6,23,.3);opacity:0;transform:translateY(10px);transition:opacity .28s,transform .28s}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media (max-width:760px){
+      .modal-grid{grid-template-columns:1fr}
+      .search input{width:140px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="avatar" id="avatar">S</div>
+      <div>
+        <h1>Connex Supplier</h1>
+        <div style="font-size:13px;color:var(--muted)" id="supplierEmailSmall"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="stats">
+        <div class="stat">
+          <div style="font-size:12px;color:var(--muted)">Total Products</div>
+          <div class="num" id="totalProducts">0</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-ghost" onclick="logout()">Back to site</button>
+        <button class="btn" id="openAdd">+ Add Product</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="top-row">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="search" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.7"><path d="M21 21l-4.35-4.35" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></svg>
+          <input id="searchInput" placeholder="Search products or SKU" />
+        </div>
+
+        <div>
+          <select id="sortSelect" aria-label="Sort products">
+            <option value="newest">Newest</option>
+            <option value="name-asc">Name (A → Z)</option>
+            <option value="name-desc">Name (Z → A)</option>
+            <option value="price-asc">Price (low → high)</option>
+            <option value="price-desc">Price (high → low)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="color:var(--muted);font-size:13px">
+        Tip: Click a product to preview or use Edit to change it.
+      </div>
+    </div>
+
+    <section style="margin-top:18px">
+      <div id="contentArea">
+        <!-- either empty state or product grid -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 id="modalTitle">Add product</h3>
+        <button onclick="closeModal()" style="border:0;background:transparent;font-size:20px;cursor:pointer">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="col">
+          <label>Product name *</label>
+          <input id="p-name" type="text" placeholder="Cotton Jersey 180gsm" />
+          <div id="err-name" style="display:none;color:var(--danger);font-size:13px;margin-top:6px">Product name required</div>
+
+          <label style="margin-top:8px">SKU</label>
+          <input id="p-sku" type="text" placeholder="Optional SKU" />
+
+          <label style="margin-top:8px">Price (LKR)</label>
+          <input id="p-price" type="number" placeholder="e.g. 220" />
+
+          <label style="margin-top:8px">Short description</label>
+          <textarea id="p-desc" placeholder="Optional short description"></textarea>
+        </div>
+
+        <div class="col">
+          <label>Images</label>
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <div style="flex:1">Drop or click to add images</div>
+            <div style="font-size:12px;color:var(--muted)">Max 5</div>
+            <input id="p-image" type="file" accept="image/*" multiple style="display:none" />
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px">Images preview only (client-side). Recommended 800×600.</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn" id="saveBtn">Save product</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Utilities and app state
+    const qs = new URLSearchParams(window.location.search);
+    const supplierEmail = qs.get('supplierEmail') || '';
+    const supplierName = supplierEmail ? supplierEmail.split('@')[0].replace(/[.\-_]/g,' ') : 'Supplier';
+    document.getElementById('supplierEmailSmall').textContent = supplierEmail;
+    document.getElementById('avatar').textContent = (supplierName[0] || 'S').toUpperCase();
+
+    // products array (empty initial)
+    let products = []; // each product: {name, sku, price, desc, images: [dataURL,...], id:timestamp}
+    let stagedFiles = []; // during modal
+    let editIndex = -1;   // -1 = new; >=0 = edit existing
+
+    // DOM refs
+    const contentArea = document.getElementById('contentArea');
+    const modal = document.getElementById('modal');
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('p-image');
+    const thumbs = document.getElementById('thumbs');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const toast = document.getElementById('toast');
+
+    // Render functions
+    function renderProductsGrid(filtered) {
+      // update stats
+      document.getElementById('totalProducts').textContent = products.length;
+
+      if(!filtered) filtered = products.slice();
+      if(filtered.length === 0) {
+        contentArea.innerHTML = `
+          <div class="empty">
+            <div class="illustration">🌊</div>
+            <h3 style="margin-top:6px">No products yet</h3>
+            <p style="color:var(--muted);max-width:520px;margin:6px auto">You haven't added any products. Click <strong>+ Add Product</strong> to create your first listing. Products appear here and can be edited or deleted at any time.</p>
+            <div style="margin-top:12px"><button class="btn" id="emptyAdd">Add your first product</button></div>
+          </div>`;
+        document.getElementById('emptyAdd').addEventListener('click', ()=> openModal());
+        return;
+      }
+
+      contentArea.innerHTML = `<div class="grid" id="gridArea">${filtered.map((p, idx)=> `
+        <div class="card" data-id="${p.id}">
+          ${p.images && p.images.length ? `<img src="${p.images[0]}" class="product-img" alt="${escapeHtml(p.name)}">` : `<div style="height:140px;border-radius:8px;background:#eef6f4;display:flex;align-items:center;justify-content:center;color:var(--muted)">No image</div>`}
+          <h4>${escapeHtml(p.name)}</h4>
+          <div class="meta">${escapeHtml(p.sku || '')} ${p.sku ? '·' : ''} <span style="font-weight:600">${escapeHtml(p.price || '')}</span></div>
+          <p style="color:var(--muted);font-size:13px;margin:6px 0 0">${escapeHtml(p.desc || '')}</p>
+          <div class="card-footer">
+            <div class="actions">
+              <button class="action-btn" onclick="editProduct('${p.id}')">Edit</button>
+              <button class="action-btn" onclick="deleteProduct('${p.id}')">Delete</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">${new Date(p.id).toLocaleDateString()}</div>
+          </div>
+        </div>`).join('')}</div>`;
+    }
+
+    function renderProducts() {
+      // apply search + sort before rendering
+      const q = (searchInput.value || '').trim().toLowerCase();
+      let filtered = products.filter(p => !q || p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q));
+      const sort = sortSelect.value;
+      if(sort === 'name-asc') filtered.sort((a,b)=> a.name.localeCompare(b.name));
+      else if(sort === 'name-desc') filtered.sort((a,b)=> b.name.localeCompare(a.name));
+      else if(sort === 'price-asc') filtered.sort((a,b)=> parseFloat((a.price||'').replace(/[^\d.]/g,'')) - parseFloat((b.price||'').replace(/[^\d.]/g,'')));
+      else if(sort === 'price-desc') filtered.sort((a,b)=> parseFloat((b.price||'').replace(/[^\d.]/g,'')) - parseFloat((a.price||'').replace(/[^\d.]/g,'')));
+      else if(sort === 'newest') filtered.sort((a,b)=> b.id - a.id);
+
+      renderProductsGrid(filtered);
+    }
+
+    function escapeHtml(str){
+      return (str||'').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    // Modal handlers
+    document.getElementById('openAdd').addEventListener('click', ()=> openModal());
+    function openModal(prefill) {
+      editIndex = -1;
+      stagedFiles = [];
+      if(prefill && typeof prefill === 'object') {
+        // prefill editing values
+        document.getElementById('p-name').value = prefill.name || '';
+        document.getElementById('p-sku').value = prefill.sku || '';
+        document.getElementById('p-price').value = (prefill.price || '').replace(/[^\d]/g,'') || '';
+        document.getElementById('p-desc').value = prefill.desc || '';
+        stagedFiles = (prefill.images || []).map((d, i)=> ({name:'img'+i, data:d}));
+        editIndex = products.findIndex(p => p.id === prefill.id);
+        document.getElementById('modalTitle').textContent = editIndex >= 0 ? 'Edit product' : 'Add product';
+      } else {
+        document.getElementById('p-name').value = '';
+        document.getElementById('p-sku').value = '';
+        document.getElementById('p-price').value = '';
+        document.getElementById('p-desc').value = '';
+        document.getElementById('modalTitle').textContent = 'Add product';
+      }
+      renderThumbs();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+      document.getElementById('p-name').focus();
+      clearErrors();
+    }
+
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      clearModal();
+    }
+
+    // drag/drop and file handling
+    ['dragenter','dragover','dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, e => e.preventDefault()));
+    dropzone.addEventListener('dragover', ()=> dropzone.classList.add('dragover'));
+    dropzone.addEventListener('dragleave', ()=> dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e)=> {
+      dropzone.classList.remove('dragover');
+      const files = Array.from(e.dataTransfer.files || []);
+      handleFiles(files);
+    });
+    dropzone.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', (e)=> handleFiles(Array.from(e.target.files)));
+
+    function handleFiles(files){
+      const allowed = files.filter(f => f.type.startsWith('image/')).slice(0, 5 - stagedFiles.length);
+      allowed.forEach(f => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          stagedFiles.push({name: f.name, data: ev.target.result});
+          renderThumbs();
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    function renderThumbs(){
+      thumbs.innerHTML = '';
+      stagedFiles.forEach((f, idx) => {
+        const d = document.createElement('div');
+        d.className = 'thumb';
+        d.innerHTML = `<img src="${f.data}" alt="${escapeHtml(f.name)}">`;
+        const rm = document.createElement('button');
+        rm.textContent = '✕';
+        rm.title = 'Remove';
+        rm.addEventListener('click', ()=> { stagedFiles.splice(idx,1); renderThumbs(); });
+        d.appendChild(rm);
+        thumbs.appendChild(d);
+      });
+    }
+
+    // validation & save
+    function clearErrors(){
+      document.getElementById('err-name').style.display = 'none';
+      document.getElementById('p-name').classList.remove('field-error');
+    }
+    function showNameError(){
+      document.getElementById('err-name').style.display = 'block';
+      document.getElementById('p-name').classList.add('field-error');
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', ()=> {
+      clearErrors();
+      const name = document.getElementById('p-name').value.trim();
+      const sku = document.getElementById('p-sku').value.trim();
+      const priceRaw = document.getElementById('p-price').value.trim();
+      const desc = document.getElementById('p-desc').value.trim();
+
+      if(!name){ showNameError(); document.getElementById('p-name').focus(); return; }
+
+      const price = priceRaw ? 'LKR ' + priceRaw : '';
+      const images = stagedFiles.map(f=>f.data);
+
+      if(editIndex >= 0) {
+        // edit existing
+        products[editIndex] = {...products[editIndex], name, sku, price, desc, images};
+        showToast('Product updated');
+      } else {
+        // new product
+        const id = Date.now();
+        products.unshift({id, name, sku, price, desc, images});
+        showToast('Product added');
+      }
+      renderProducts();
+      closeModal();
+    });
+
+    // edit & delete
+    function editProduct(id){
+      const p = products.find(x => x.id === id);
+      if(!p) return;
+      openModal(p);
+    }
+
+    function deleteProduct(id){
+      if(!confirm('Delete this product? This action cannot be undone in this demo.')) return;
+      const idx = products.findIndex(p => p.id === id);
+      if(idx === -1) return;
+      // animate removal: remove after short delay
+      const card = document.querySelector(`.card[data-id="${id}"]`);
+      if(card){
+        card.style.transition = 'opacity .28s, transform .28s';
+        card.style.opacity = '0'; card.style.transform = 'translateY(10px)';
+        setTimeout(()=> {
+          products.splice(idx,1); renderProducts(); showToast('Product deleted');
+        }, 300);
+      } else {
+        products.splice(idx,1); renderProducts(); showToast('Product deleted');
+      }
+    }
+
+    // search & sort listeners
+    searchInput.addEventListener('input', ()=> renderProducts());
+    sortSelect.addEventListener('change', ()=> renderProducts());
+
+    // utility: clear modal inputs
+    function clearModal(){
+      document.getElementById('p-name').value = '';
+      document.getElementById('p-sku').value = '';
+      document.getElementById('p-price').value = '';
+      document.getElementById('p-desc').value = '';
+      fileInput.value = '';
+      stagedFiles = [];
+      renderThumbs();
+      editIndex = -1;
+    }
+
+    // toast
+    let toastTimer = null;
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add('show');
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    // logout/back to site
+    function logout(){ window.location.href = 'index.html'; }
+
+    // initial render
+    renderProducts();
+
+    // accessibility: ESC to close modal
+    document.addEventListener('keydown', (e)=> { if(e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+    // Expose functions to inline onclick handlers
+    window.editProduct = editProduct;
+    window.deleteProduct = deleteProduct;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+  </script>
+</body>
+</html>

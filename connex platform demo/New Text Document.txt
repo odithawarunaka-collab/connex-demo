@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connex — B2B Supplier Platform (Prototype)</title>
+  <meta name="description" content="Connect local businesses with suppliers — plastics, electronics, textiles and more. Single-file prototype with Home, Shop, Category views, About and Contact." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#0ea5a0;--muted:#64748b}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,-apple-system,'Helvetica Neue',Arial;margin:0;color:#0f172a;background:#f8fafc}
+    a{color:inherit}
+    header{background:white;box-shadow:0 1px 8px rgba(15,23,42,.06);position:sticky;top:0;z-index:40}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    nav{display:flex;align-items:center;gap:16px}
+    .brand{font-weight:700;color:var(--accent);font-size:20px}
+    .nav-links{margin-left:auto;display:flex;gap:12px}
+    .btn{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 380px;gap:30px;align-items:center;padding:48px 0}
+    .hero h1{font-size:32px;margin:0 0 12px}
+    .hero p{color:var(--muted);margin:0 0 18px}
+
+    .categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:18px}
+    .cat-card{background:white;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(2,6,23,.06);transition:transform .22s}
+    .cat-card:hover{transform:translateY(-4px)}
+    .cat-card img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .cat-card h4{margin:0;font-size:16px}
+    .cat-card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* Shop */
+    .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .supplier-card{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(2,6,23,.04);display:flex;flex-direction:column}
+    .supplier-card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+    .supplier-card h3{margin:10px 0 6px}
+    .supplier-card p{margin:0;color:var(--muted);font-size:14px}
+    .supplier-meta{display:flex;gap:8px;align-items:center;margin-top:auto}
+
+    .products-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+    .product{background:white;padding:12px;border-radius:10px;box-shadow:0 1px 6px rgba(2,6,23,.04)}
+    .product h4{margin:0 0 6px}
+    .product p{margin:0;color:var(--muted);font-size:13px}
+
+    /* fade / animation helpers */
+    .fade-in{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease}
+    .visible{opacity:1;transform:none}
+
+    /* Footer */
+    footer{padding:28px 0;color:var(--muted);font-size:14px}
+
+    /* responsive */
+    .hide-mobile{display:inline}
+    @media (max-width:900px){.hero{grid-template-columns:1fr}.hide-mobile{display:none}.nav-links{display:none}header .container{display:flex;align-items:center;gap:12px}}
+
+    .search{display:flex;gap:8px;margin:12px 0}
+    input[type='search']{flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef4}
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #e6eef4;background:white}
+    .crumbs{font-size:13px;color:var(--muted);margin:8px 0}
+
+    /* scroll top */
+    #scrollTopBtn{display:none;position:fixed;right:20px;bottom:20px;padding:10px 12px;border-radius:999px;background:var(--accent);color:white;border:0;box-shadow:0 6px 18px rgba(2,6,23,.12);cursor:pointer}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand">Connex</div>
+        <div class="hide-mobile" style="color:var(--muted);font-size:13px">B2B supplier network</div>
+        <div class="nav-links" aria-hidden="true">
+          <a href="#home">Home</a>
+          <a href="#shop">Shop</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <footer class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+      <div>© <strong>Connex</strong> — Connect local businesses with suppliers. Prototype.</div>
+      <div style="color:var(--muted)">Made for demo — edit the data array within the HTML to add suppliers & products.</div>
+    </div>
+  </footer>
+
+  <button id="scrollTopBtn" title="Back to top">↑</button>
+
+  <script>
+    /* ------------------------- Sample data (expanded so categories show 6+ products) -------------------------*/
+    const data = {
+      categories: [
+        {id: 'plastics', name: 'Plastic Products', image: 'https://images.unsplash.com/photo-1513875528454-21e12a3c5b9b?auto=format&fit=crop&w=800&q=60'},
+        {id: 'electronics', name: 'Electronic Components', image: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?auto=format&fit=crop&w=800&q=60'},
+        {id: 'textiles', name: 'Textiles & Cloth', image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=60'},
+        {id: 'packaging', name: 'Packaging', image: 'https://images.unsplash.com/photo-1586683068486-6b8b48d3d6b3?auto=format&fit=crop&w=800&q=60'},
+        {id: 'ingredients', name: 'Food Ingredients', image: 'https://images.unsplash.com/photo-1526312426976-3d0f8d0bbed6?auto=format&fit=crop&w=800&q=60'},
+        {id: 'machinery', name: 'Machinery & Tools', image: 'https://images.unsplash.com/photo-1517976487492-6b9f6d5c8f45?auto=format&fit=crop&w=800&q=60'}
+      ],
+
+      suppliers: [
+        {id: 'sup1', name: 'Lanka Plastics Co.', category: 'plastics', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=60', location: 'Colombo', contact: 'contact@lankaplastics.lk', products: [
+          {name:'HDPE Sheets 2mm', sku:'LP-HDPE-2', price: 'LKR 320/m', desc:'General purpose sheet'},
+          {name:'Injection Buckets 10L', sku:'LP-BKT-10', price: 'LKR 120/pc', desc:'Food-grade buckets'},
+          {name:'Plastic Crates 20L', sku:'LP-CR20', price:'LKR 400/pc', desc:'Stackable crates'},
+          {name:'Polycarbonate Sheets', sku:'LP-PC-3', price:'LKR 980/m', desc:'Clear PC sheets'},
+          {name:'Plastic Pipes 1-inch', sku:'LP-PIP-1', price:'LKR 250/m', desc:'PVC piping'},
+          {name:'Reusable Food Containers', sku:'LP-FC-500', price:'LKR 60/pc', desc:'Microwave-safe'}
+        ]},
+
+        {id: 'sup2', name: 'Electro Source Pvt', category: 'electronics', image:'https://images.unsplash.com/photo-1510557880182-3d4d3c8a1b62?auto=format&fit=crop&w=800&q=60', location:'Kandy', contact:'sales@electrosource.lk', products:[
+          {name:'Resistor 1kΩ (pack 100)', sku:'ES-R1K-100', price:'LKR 600', desc:'Carbon film resistors'},
+          {name:'SMT Capacitors 10uF', sku:'ES-C10uF', price:'LKR 80/pc', desc:'Ceramic SMD capacitors'},
+          {name:'Arduino Nano', sku:'ES-ARD-N', price:'LKR 2500', desc:'Microcontroller board'},
+          {name:'LED Drivers 12V', sku:'ES-LED-12', price:'LKR 900', desc:'Constant current drivers'},
+          {name:'USB Power Adapters', sku:'ES-USB-5V', price:'LKR 450', desc:'5V adapters'},
+          {name:'Breadboards 830pt', sku:'ES-BB-830', price:'LKR 300', desc:'Prototyping breadboard'}
+        ]},
+
+        {id: 'sup3', name: 'Serendib Textiles', category:'textiles', image:'https://images.unsplash.com/photo-1520975698514-8c6d9fef4b2f?auto=format&fit=crop&w=800&q=60', location:'Gampaha', contact:'info@serendibtext.lk', products:[
+          {name:'Cotton Jersey 180gsm', sku:'ST-JER-180', price:'LKR 220/m', desc:'Soft knit for t-shirts'},
+          {name:'Woven Shirting Fabric', sku:'ST-SHIRT', price:'LKR 350/m', desc:'Poly-cotton blend'},
+          {name:'Linen 200gsm', sku:'ST-LIN-200', price:'LKR 480/m', desc:'Premium linen fabric'},
+          {name:'Polyester 150gsm', sku:'ST-POL-150', price:'LKR 180/m', desc:'Lightweight polyester'},
+          {name:'Denim 12oz', sku:'ST-DEN-12', price:'LKR 620/m', desc:'Classic denim'},
+          {name:'Interlock Knit', sku:'ST-INT-200', price:'LKR 260/m', desc:'Stretch interlock'}
+        ]},
+
+        {id: 'sup4', name: 'PackWell Pvt', category:'packaging', image:'https://images.unsplash.com/photo-1585079543757-4c3f2b36f8b7?auto=format&fit=crop&w=800&q=60', location:'Colombo', contact:'hello@packwell.lk', products:[
+          {name:'Corrugated Boxes (small)', sku:'PW-CBX-S', price:'LKR 45/pc', desc:'Bulk pricing available'},
+          {name:'Biodegradable Bags 5kg', sku:'PW-BIO-5', price:'LKR 200/roll', desc:'Compostable packaging'},
+          {name:'Tape Rolls 2-inch', sku:'PW-TAPE-2', price:'LKR 150/roll', desc:'High adhesive'},
+          {name:'Protective Bubble Wrap', sku:'PW-BWRAP', price:'LKR 350/roll', desc:'Cushioning material'},
+          {name:'Paper Labels (roll)', sku:'PW-LBL', price:'LKR 120/roll', desc:'Printable labels'},
+          {name:'Cardboard Cartons', sku:'PW-CART-20', price:'LKR 95/pc', desc:'Strong cartons'}
+        ]}
+      ]
+    };
+
+    /* ------------------------- Basic client-side router + renderers -------------------------*/
+    const app = document.getElementById('app');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    function fadeIn(el){
+      el.classList.add('fade-in');
+      // force reflow
+      void el.offsetWidth;
+      el.classList.add('visible');
+    }
+
+    function renderHome(){
+      document.title = 'Connex — Home';
+      app.innerHTML = `
+        <section class="hero">
+          <div>
+            <h1>Connect with verified local suppliers — fast.</h1>
+            <p>Find plastics, electronics, textiles and more. Search a category or browse suppliers to request quotes and build supply chains locally.</p>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <a class="btn" href="#contact">Become a Supplier</a>
+              <a href="#about" style="padding:8px 12px;border-radius:8px;border:1px solid #e6eef4;text-decoration:none">Learn More</a>
+            </div>
+
+            <div style="margin-top:24px">
+              <h3 style="margin:0 0 8px">Top categories</h3>
+              <div class="categories" id="homeCats">
+                ${data.categories.map(c=>`<div class="cat-card" data-id="${c.id}"><img src="${c.image}&w=600&auto=format" alt="${c.name}"/><div><h4>${c.name}</h4><p>Browse ${c.name.toLowerCase()}</p></div></div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(180deg,#f8fafc,white);border-radius:12px;padding:18px">
+            <h3 style="margin-top:0">Quick search</h3>
+            <div class="search">
+              <input id="quickSearch" type="search" placeholder="Search products or suppliers (eg: HDPE, resistor, cotton)" />
+              <button class="btn" onclick="doQuickSearch()">Search</button>
+            </div>
+
+            <div style="margin-top:18px">
+              <h4 style="margin:0 0 8px">Popular filters</h4>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                ${data.categories.slice(0,5).map(c=>`<a class="chip" href="#shop?cat=${c.id}">${c.name}</a>`).join('')}
+              </div>
+            </div>
+
+            <div style="margin-top:18px">
+              <h4 style="margin:0 0 8px">Why Connex?</h4>
+              <ul style="margin:0 0 0 18px;color:var(--muted)">
+                <li>Local suppliers you can inspect and call</li>
+                <li>Small-batch friendly pricing</li>
+                <li>Transparent contact details</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // wire up category cards on home to navigate to shop category
+      document.querySelectorAll('#homeCats .cat-card').forEach(el=> el.addEventListener('click', ()=>{ location.hash = '#shop?cat=' + el.dataset.id }));
+
+      // quick search enter
+      const qs = document.getElementById('quickSearch'); if(qs) qs.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doQuickSearch() });
+      fadeIn(app.querySelector('.hero'));
+    }
+
+    function doQuickSearch(){
+      const q = document.getElementById('quickSearch').value.trim().toLowerCase();
+      if(!q) return alert('Type a product or supplier name');
+      location.hash = '#shop?search=' + encodeURIComponent(q);
+    }
+
+    function renderShop(params = {}){
+      document.title = 'Connex — Shop';
+      const {cat, search} = params;
+      const selectedCat = data.categories.find(c=>c.id===cat);
+
+      // filter suppliers
+      let suppliers = data.suppliers.slice();
+      if(cat) suppliers = suppliers.filter(s=>s.category===cat);
+      if(search) suppliers = suppliers.filter(s=> s.name.toLowerCase().includes(search) || s.products.some(p=>p.name.toLowerCase().includes(search) || (p.desc||'').toLowerCase().includes(search)) );
+
+      // build aggregated products for category (show at least 6)
+      let categoryProducts = [];
+      if(cat){
+        categoryProducts = data.suppliers.filter(s=>s.category===cat).flatMap(s=> s.products.map(p=>({...p, supplier: s.name}))); 
+      } else {
+        // if no category selected, show products from all suppliers (first 12)
+        categoryProducts = data.suppliers.flatMap(s=> s.products.map(p=>({...p, supplier: s.name}))).slice(0,12);
+      }
+      // ensure at least 6 shown — if less, duplicate with slight suffixes to simulate variations
+      if(categoryProducts.length < 6){
+        const base = categoryProducts.slice();
+        while(categoryProducts.length < 6 && base.length){
+          const item = {...base[(categoryProducts.length) % base.length]};
+          item.name += ' (var.)';
+          categoryProducts.push(item);
+        }
+      }
+
+      app.innerHTML = `
+        <div style="margin-top:16px">
+          <div class="crumbs">Home / Shop ${selectedCat ? '/ ' + selectedCat.name : ''}</div>
+          <header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">${selectedCat ? 'Category — ' + selectedCat.name : 'All Suppliers'}</h2>
+              <p style="margin:6px 0;color:var(--muted)">${search ? 'Results for "' + search + '"' : suppliers.length + ' supplier(s) found'}</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="catFilter" onchange="onFilterChange(this.value)">
+                <option value="">All categories</option>
+                ${data.categories.map(c=>`<option value="${c.id}" ${selectedCat && selectedCat.id===c.id ? 'selected':''}>${c.name}</option>`).join('')}
+              </select>
+              <input id="shopSearch" placeholder="Search in shop" onkeydown="if(event.key==='Enter') applyShopSearch()" style="padding:8px;border-radius:8px;border:1px solid #e6eef4" />
+              <button class="btn" onclick="applyShopSearch()">Search</button>
+            </div>
+          </header>
+
+          
+
+          <section style="margin-top:20px">
+            <h4 style="margin-bottom:12px">Supplier listings</h4>
+            <div class="categories" style="margin-bottom:14px">
+              ${data.categories.map(c=>`<a class="cat-card" href="#shop?cat=${c.id}"><img src="${c.image}&w=600"/><div><h4>${c.name}</h4><p>View suppliers</p></div></a>`).join('')}
+            </div>
+
+            <div class="shop-grid">
+              ${suppliers.map(s=>`<div class="supplier-card"><img src="${s.image}&w=900" alt="${s.name}"/><h3>${s.name}</h3><p>${s.location} · ${s.contact}</p><div class="supplier-meta"><a href="#supplier/${s.id}" style="text-decoration:none" class="btn">View Products</a><div style="margin-left:auto;color:var(--muted);font-size:13px">${s.products.length} products</div></div></div>`).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+
+      // reveal animations
+      setTimeout(()=>{
+        const el = document.getElementById('categoryProducts'); if(el) fadeIn(el);
+        document.querySelectorAll('.supplier-card').forEach((c,i)=> setTimeout(()=>fadeIn(c), 80*i));
+      },80);
+
+      // if a category was selected, scroll to the categoryProducts section
+      if(selectedCat){ setTimeout(()=>{ const cp = document.getElementById('categoryProducts'); if(cp) cp.scrollIntoView({behavior:'smooth', block:'start'}); }, 220); }
+
+      if(search) document.getElementById('shopSearch').value = search;
+    }
+
+    function renderSupplier(supplierId){
+      const s = data.suppliers.find(x=>x.id===supplierId);
+      if(!s) { app.innerHTML = '<p>Supplier not found</p>'; return }
+      document.title = 'Connex — ' + s.name;
+      app.innerHTML = `
+        <div style="margin-top:12px">
+          <div class="crumbs"><a href="#home">Home</a> / <a href="#shop">Shop</a> / ${s.name}</div>
+          <div style="display:grid;grid-template-columns:1fr;gap:18px;margin-top:10px;align-items:start">
+            <div>
+              <div style="display:flex;gap:12px;align-items:center"><img src="${s.image}&w=600" style="width:84px;height:84px;border-radius:8px;object-fit:cover"/><div><h2 style="margin:0">${s.name}</h2><div style="color:var(--muted);font-size:14px">${s.location} · ${s.contact}</div></div></div>
+
+              <section style="margin-top:18px">
+                <h3>Products</h3>
+                <div class="products-list" style="margin-top:12px">
+                  ${s.products.map(p=>`<div class="product"><h4>${p.name}</h4><p>${p.desc || ''}</p><p style="margin-top:8px;font-weight:600">${p.price || ''}</p><p style="font-size:13px;color:var(--muted);margin-top:8px">Supplier: ${s.name}</p><div style="margin-top:8px"><button class="btn" onclick="contactSupplier('${s.id}')">Contact Supplier</button></div></div>`).join('')}
+                </div>
+              </section>
+
+              <!-- Connect panel moved below products (full-width, subtle style) -->
+              <div style="margin-top:18px;padding:14px;border-radius:10px;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#f0faf8,#ffffff);border:1px solid rgba(6,95,86,0.06)">
+                <div style="flex:1">
+                  <h4 style="margin:0 0 6px">Connect with us</h4>
+                  <p style="margin:0;color:var(--muted)">${s.contact} · ${s.location}</p>
+                  <p style="margin:6px 0 0;color:var(--muted)">Call or email to request a quote. Mention product SKUs if available.</p>
+                </div>
+                <div>
+                  <button class="btn" onclick="contactSupplier('${s.id}')">Request Quote</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // animate products
+      setTimeout(()=> document.querySelectorAll('.product').forEach((p,i)=> setTimeout(()=>fadeIn(p), 60*i)),80);
+    }
+
+    function renderAbout(){
+      document.title = 'Connex — About';
+      app.innerHTML = `
+        <div style="padding:18px 0">
+          <h2>About Connex</h2>
+          <p style="color:var(--muted);max-width:760px">Connex is a local-first B2B supplier discovery prototype. It helps small and medium businesses find suppliers for raw materials, packaging, components and services — with transparency on contact details and basic product listings. This prototype is intended to be adapted into a full platform with supplier onboarding, quoting and reviews.</p>
+
+          <h4 style="margin-top:18px">How to use</h4>
+          <ol style="color:var(--muted)"><li>Browse categories on the home or shop page</li><li>Open supplier pages to view products & contact details</li><li>Contact suppliers directly to request quotes</li></ol>
+        </div>
+      `;
+      fadeIn(app.querySelector('div'));
+    }
+
+    function renderContact(){
+      document.title = 'Connex — Contact';
+      app.innerHTML = `
+        <div style="padding:18px 0">
+          <h2>Contact & Supplier Onboarding</h2>
+          <p style="color:var(--muted)">Want to add your company as a supplier or request a demo? Use the form below or email <strong>hello@connex.example</strong></p>
+          <form onsubmit="event.preventDefault(); submitContact()" style="margin-top:14px;max-width:640px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="ct-name" placeholder="Your name / company" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef4" required />
+              <input id="ct-email" placeholder="Email" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef4" required />
+            </div>
+            <textarea id="ct-msg" placeholder="Message: products, location, phone" style="width:100%;margin-top:10px;padding:10px;border-radius:8px;border:1px solid #e6eef4" required></textarea>
+            <div style="margin-top:8px"><button class="btn">Send</button></div>
+          </form>
+        </div>
+      `;
+      fadeIn(app.querySelector('div'));
+    }
+
+    function submitContact(){
+      const name = document.getElementById('ct-name').value; const email = document.getElementById('ct-email').value; const msg = document.getElementById('ct-msg').value;
+      alert('Thanks! Your message has been recorded (prototype).\n\n' + name + '\n' + email + '\n' + msg);
+      location.hash = '#home';
+    }
+
+    function contactSupplier(id){
+      const s = data.suppliers.find(x=>x.id===id);
+      if(!s) return;
+      window.location = 'mailto:' + encodeURIComponent(s.contact) + '?subject=' + encodeURIComponent('Request for quotation from Connex');
+    }
+
+    function onFilterChange(val){ location.hash = '#shop' + (val ? '?cat=' + val : '') }
+    function applyShopSearch(){ const q = document.getElementById('shopSearch').value.trim(); if(!q) return; location.hash = '#shop?search=' + encodeURIComponent(q) }
+    function goToCategory(catId){ location.hash = '#shop?cat=' + catId }
+
+    /* router */
+    function parseHash(){
+      const hash = location.hash.replace(/^#/, '') || 'home';
+      if(hash.startsWith('supplier/')) return {view:'supplier', id: hash.split('/')[1]};
+      const [route, query] = hash.split('?');
+      const params = {};
+      if(query){ new URLSearchParams(query).forEach((v,k)=>params[k]=v); }
+      return {view: route || 'home', params};
+    }
+
+    function route(){
+      const {view, id, params} = parseHash();
+      if(view==='home') renderHome();
+      else if(view==='shop') renderShop(params);
+      else if(view==='about') renderAbout();
+      else if(view==='contact') renderContact();
+      else if(view==='supplier') renderSupplier(id);
+      else renderHome();
+
+      // basic nav highlight
+      try{ document.querySelectorAll('.nav-links a').forEach(a=> a.style.fontWeight = (a.getAttribute('href')===('#'+view) || (view==='supplier' && a.getAttribute('href')==='#shop')) ? '600' : '400') }catch(e){}
+    }
+
+    window.addEventListener('hashchange', route);
+    window.addEventListener('load', ()=>{ if(!location.hash) location.hash='#home'; else route(); });
+
+    /* scroll-to-top button logic */
+    const btn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', ()=>{
+      if(window.scrollY > 120) btn.style.display = 'block'; else btn.style.display = 'none';
+    });
+    btn.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+  </script>
+</body>
+</html>
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------
+/*scirpt js*/
+
+
+
+
+
+
+/* ------------------------- Sample data (expanded so categories show 6+ products) -------------------------*/
+    const data = {
+      categories: [
+        {id: 'plastics', name: 'Plastic Products', image: 'https://images.unsplash.com/photo-1567087816782-1488831a3ba5?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTg4fHxwbGFzdGljJTIwcHJvZHVjdHN8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=600?auto=format&fit=crop&w=800&q=60'},
+        {id: 'electronics', name: 'Electronic Components', image: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2070?auto=format&fit=crop&w=800&q=60'},
+        {id: 'textiles', name: 'Textiles & Cloth', image: 'https://images.unsplash.com/photo-1609943180800-f8c502efe226?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1073?auto=format&fit=crop&w=800&q=60'},
+        {id: 'packaging', name: 'Packaging', image: 'https://images.unsplash.com/photo-1626253934161-08cfea22e968?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzF8fHBhY2thZ2luZ3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=600?auto=format&fit=crop&w=800&q=60'},
+        {id: 'ingredients', name: 'Food Ingredients', image: 'https://images.unsplash.com/photo-1606914469276-31bc4103c50c?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1170?auto=format&fit=crop&w=800&q=60'}
+      ],
+
+      suppliers: [
+        {id: 'sup1', name: 'Lanka Plastics Co.', category: 'plastics', image: 'https://images.unsplash.com/photo-1722440814333-51292da1c59f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OTB8fHBsYXN0aWMlMjBwcm9kdWN0c3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=600?auto=format&fit=crop&w=800&q=60', location: 'Colombo', contact: 'contact@lankaplastics.lk', products: [
+          {name:'HDPE Sheets 2mm', sku:'LP-HDPE-2', price: 'LKR 320/m', desc:'General purpose sheet'},
+          {name:'Injection Buckets 10L', sku:'LP-BKT-10', price: 'LKR 120/pc', desc:'Food-grade buckets'},
+          {name:'Plastic Crates 20L', sku:'LP-CR20', price:'LKR 400/pc', desc:'Stackable crates'},
+          {name:'Polycarbonate Sheets', sku:'LP-PC-3', price:'LKR 980/m', desc:'Clear PC sheets'},
+          {name:'Plastic Pipes 1-inch', sku:'LP-PIP-1', price:'LKR 250/m', desc:'PVC piping'},
+          {name:'Reusable Food Containers', sku:'LP-FC-500', price:'LKR 60/pc', desc:'Microwave-safe'}
+        ]},
+
+        {id: 'sup2', name: 'Electro Source Pvt', category: 'electronics', image:'https://plus.unsplash.com/premium_photo-1723773725735-942add735744?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDR8fGVsZWN0cmljJTIwY29tcG9uZW50c3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=600?auto=format&fit=crop&w=800&q=60', location:'Kandy', contact:'sales@electrosource.lk', products:[
+          {name:'Resistor 1kΩ (pack 100)', sku:'ES-R1K-100', price:'LKR 600', desc:'Carbon film resistors'},
+          {name:'SMT Capacitors 10uF', sku:'ES-C10uF', price:'LKR 80/pc', desc:'Ceramic SMD capacitors'},
+          {name:'Arduino Nano', sku:'ES-ARD-N', price:'LKR 2500', desc:'Microcontroller board'},
+          {name:'LED Drivers 12V', sku:'ES-LED-12', price:'LKR 900', desc:'Constant current drivers'},
+          {name:'USB Power Adapters', sku:'ES-USB-5V', price:'LKR 450', desc:'5V adapters'},
+          {name:'Breadboards 830pt', sku:'ES-BB-830', price:'LKR 300', desc:'Prototyping breadboard'}
+        ]},
+
+        {id: 'sup3', name: 'Serendib Textiles', category:'textiles', image:'https://images.unsplash.com/photo-1709257232578-79b3419e87f1?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8dGV4dGlsZSUyMGFuZCUyMGNsb3RoaW5nJTIwcHJvZHVjdHN8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=600?auto=format&fit=crop&w=800&q=60', location:'Gampaha', contact:'info@serendibtext.lk', products:[
+          {name:'Cotton Jersey 180gsm', sku:'ST-JER-180', price:'LKR 220/m', desc:'Soft knit for t-shirts'},
+          {name:'Woven Shirting Fabric', sku:'ST-SHIRT', price:'LKR 350/m', desc:'Poly-cotton blend'},
+          {name:'Linen 200gsm', sku:'ST-LIN-200', price:'LKR 480/m', desc:'Premium linen fabric'},
+          {name:'Polyester 150gsm', sku:'ST-POL-150', price:'LKR 180/m', desc:'Lightweight polyester'},
+          {name:'Denim 12oz', sku:'ST-DEN-12', price:'LKR 620/m', desc:'Classic denim'},
+          {name:'Interlock Knit', sku:'ST-INT-200', price:'LKR 260/m', desc:'Stretch interlock'}
+        ]},
+
+        {id: 'sup4', name: 'PackWell Pvt', category:'packaging', image:'https://plus.unsplash.com/premium_photo-1682146507894-9769ff8fc0e1?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDF8fHBhY2thZ2luZyUyMHByb2R1Y3Rpb258ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=600?auto=format&fit=crop&w=800&q=60', location:'Colombo', contact:'hello@packwell.lk', products:[
+          {name:'Corrugated Boxes (small)', sku:'PW-CBX-S', price:'LKR 45/pc', desc:'Bulk pricing available'},
+          {name:'Biodegradable Bags 5kg', sku:'PW-BIO-5', price:'LKR 200/roll', desc:'Compostable packaging'},
+          {name:'Tape Rolls 2-inch', sku:'PW-TAPE-2', price:'LKR 150/roll', desc:'High adhesive'},
+          {name:'Protective Bubble Wrap', sku:'PW-BWRAP', price:'LKR 350/roll', desc:'Cushioning material'},
+          {name:'Paper Labels (roll)', sku:'PW-LBL', price:'LKR 120/roll', desc:'Printable labels'},
+          {name:'Cardboard Cartons', sku:'PW-CART-20', price:'LKR 95/pc', desc:'Strong cartons'}
+        ]}
+      ]
+    };
+
+    /* ------------------------- Basic client-side router + renderers -------------------------*/
+    const app = document.getElementById('app');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    function fadeIn(el){
+      el.classList.add('fade-in');
+      // force reflow
+      void el.offsetWidth;
+      el.classList.add('visible');
+    }
+
+    function renderHome(){
+      document.title = 'Connex — Home';
+      app.innerHTML = `
+        <section class="hero">
+          <div>
+            <h1>Connect with verified local suppliers.</h1>
+            <p>Find plastics, electronics, textiles and more. Search a category or browse suppliers to request quotes and build supply chains locally.</p>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <a class="btn" href="login.html">Become a Supplier</a>
+              <a href="#about" style="padding:8px 12px;border-radius:8px;border:1px solid #e6eef4;text-decoration:none">Learn More</a>
+            </div>
+
+            <div style="margin-top:24px">
+              <h3 style="margin:0 0 8px">Top categories</h3>
+              <div class="categories" id="homeCats">
+                ${data.categories.map(c=>`<div class="cat-card" data-id="${c.id}"><img src="${c.image}&w=600&auto=format" alt="${c.name}"/><div><h4>${c.name}</h4><p>Browse ${c.name.toLowerCase()}</p></div></div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(180deg,#f8fafc,white);border-radius:12px;padding:18px">
+            <h3 style="margin-top:0">Quick search</h3>
+            <div class="search">
+              <input id="quickSearch" type="search" placeholder="Search products or suppliers (eg: HDPE, resistor, cotton)" />
+              <button class="btn" onclick="doQuickSearch()">Search</button>
+            </div>
+
+            <div style="margin-top:18px">
+              <h4 style="margin:0 0 8px">Why Connex?</h4>
+              <ul style="margin:0 0 0 18px;color:var(--muted)">
+                <li>Local suppliers you can inspect and call</li>
+                <li>Small-batch friendly pricing</li>
+                <li>Transparent contact details</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // wire up category cards on home to navigate to shop category
+      document.querySelectorAll('#homeCats .cat-card').forEach(el=> el.addEventListener('click', ()=>{ location.hash = '#shop?cat=' + el.dataset.id }));
+
+      // quick search enter
+      const qs = document.getElementById('quickSearch'); if(qs) qs.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doQuickSearch() });
+      fadeIn(app.querySelector('.hero'));
+    }
+
+    function doQuickSearch(){
+      const q = document.getElementById('quickSearch').value.trim().toLowerCase();
+      if(!q) return alert('Type a product or supplier name');
+      location.hash = '#shop?search=' + encodeURIComponent(q);
+    }
+
+    function renderShop(params = {}){
+      document.title = 'Connex — Shop';
+      const {cat, search} = params;
+      const selectedCat = data.categories.find(c=>c.id===cat);
+
+      // filter suppliers
+      let suppliers = data.suppliers.slice();
+      if(cat) suppliers = suppliers.filter(s=>s.category===cat);
+      if(search) suppliers = suppliers.filter(s=> s.name.toLowerCase().includes(search) || s.products.some(p=>p.name.toLowerCase().includes(search) || (p.desc||'').toLowerCase().includes(search)) );
+
+      // build aggregated products for category (show at least 6)
+      let categoryProducts = [];
+      if(cat){
+        categoryProducts = data.suppliers.filter(s=>s.category===cat).flatMap(s=> s.products.map(p=>({...p, supplier: s.name}))); 
+      } else {
+        // if no category selected, show products from all suppliers (first 12)
+        categoryProducts = data.suppliers.flatMap(s=> s.products.map(p=>({...p, supplier: s.name}))).slice(0,12);
+      }
+      // ensure at least 6 shown — if less, duplicate with slight suffixes to simulate variations
+      if(categoryProducts.length < 6){
+        const base = categoryProducts.slice();
+        while(categoryProducts.length < 6 && base.length){
+          const item = {...base[(categoryProducts.length) % base.length]};
+          item.name += ' (var.)';
+          categoryProducts.push(item);
+        }
+      }
+
+      app.innerHTML = `
+        <div style="margin-top:16px">
+          <div class="crumbs">Home / Shop ${selectedCat ? '/ ' + selectedCat.name : ''}</div>
+          <header style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:15px;border-radius:10px;">
+            <div>
+              <h2 style="margin:0">${selectedCat ? 'Category — ' + selectedCat.name : 'All Suppliers'}</h2>
+              <p style="margin:6px 0;color:var(--muted)">${search ? 'Results for "' + search + '"' : suppliers.length + ' supplier(s) found'}</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="shopSearch" placeholder="Search in shop" onkeydown="if(event.key==='Enter') applyShopSearch()" style="padding:8px;border-radius:8px;border:1px solid #e6eef4" />
+              <button class="btn" onclick="applyShopSearch()">Search</button>
+            </div>
+          </header>
+
+          
+
+          <section style="margin-top:20px">
+            <h4 style="margin-bottom:12px">Supplier listings</h4>
+            <div class="categories" style="margin-bottom:14px">
+              ${data.categories.map(c=>`<a class="cat-card" href="#shop?cat=${c.id}"><img src="${c.image}&w=600"/><div><h4>${c.name}</h4><p>View suppliers</p></div></a>`).join('')}
+            </div>
+
+            <div class="shop-grid">
+              ${suppliers.map(s=>`<div class="supplier-card"><img src="${s.image}&w=900" alt="${s.name}"/><h3>${s.name}</h3><p>${s.location} · ${s.contact}</p><div class="supplier-meta"><a href="#supplier/${s.id}" style="text-decoration:none; margin-top:10px;" class="btn">View Products</a><div style="margin-left:auto;color:var(--muted);font-size:13px">${s.products.length} products</div></div></div>`).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+
+      // reveal animations
+      setTimeout(()=>{
+        const el = document.getElementById('categoryProducts'); if(el) fadeIn(el);
+        document.querySelectorAll('.supplier-card').forEach((c,i)=> setTimeout(()=>fadeIn(c), 80*i));
+      },80);
+
+      // if a category was selected, scroll to the categoryProducts section
+      if(selectedCat){ setTimeout(()=>{ const cp = document.getElementById('categoryProducts'); if(cp) cp.scrollIntoView({behavior:'smooth', block:'start'}); }, 220); }
+
+      if(search) document.getElementById('shopSearch').value = search;
+    }
+
+    function renderSupplier(supplierId){
+      const s = data.suppliers.find(x=>x.id===supplierId);
+      if(!s) { app.innerHTML = '<p>Supplier not found</p>'; return }
+      document.title = 'Connex — ' + s.name;
+      app.innerHTML = `
+        <div style="margin-top:12px">
+          <div class="crumbs"><a href="#home">Home</a> / <a href="#shop">Shop</a> / ${s.name}</div>
+          <div style="display:grid;grid-template-columns:1fr;gap:18px;margin-top:10px;align-items:start">
+            <div>
+              <div style="display:flex;gap:12px;align-items:center"><img src="${s.image}&w=600" style="width:84px;height:84px;border-radius:8px;object-fit:cover"/><div><h2 style="margin:0">${s.name}</h2><div style="color:var(--muted);font-size:14px">${s.location} · ${s.contact}</div></div></div>
+
+              <section style="margin-top:18px">
+                <h3>Products</h3>
+                <div class="products-list" style="margin-top:12px">
+                  ${s.products.map(p=>`<div class="product"><h4>${p.name}</h4><p>${p.desc || ''}</p><p style="margin-top:8px;font-weight:600">${p.price || ''}</p><p style="font-size:13px;color:var(--muted);margin-top:8px">Supplier: ${s.name}</p><div style="margin-top:8px"><button class="btn" onclick="contactSupplier('${s.id}')">Contact Supplier</button></div></div>`).join('')}
+                </div>
+              </section>
+
+              <!-- Connect panel moved below products (full-width, subtle style) -->
+              <div style="margin-top:18px;padding:14px;border-radius:10px;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#f0faf8,#ffffff);border:1px solid rgba(6,95,86,0.06)">
+                <div style="flex:1">
+                  <h4 style="margin:0 0 6px">Connect with us</h4>
+                  <p style="margin:0;color:var(--muted)">${s.contact} · ${s.location}</p>
+                  <p style="margin:6px 0 0;color:var(--muted)">Call or email to request a quote. Mention product SKUs if available.</p>
+                </div>
+                <div>
+                  <button class="btn" onclick="contactSupplier('${s.id}')">Request Quote</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // animate products
+      setTimeout(()=> document.querySelectorAll('.product').forEach((p,i)=> setTimeout(()=>fadeIn(p), 60*i)),80);
+    }
+
+    function renderAbout(){
+      document.title = 'Connex — About';
+      app.innerHTML = `
+        <div style="padding:18px 0">
+          <h2>About Connex</h2>
+          <p style="color:var(--muted);max-width:760px">Connex is a local-first B2B supplier discovery prototype. It helps small and medium businesses find suppliers for raw materials, packaging, components and services — with transparency on contact details and basic product listings. This prototype is intended to be adapted into a full platform with supplier onboarding, quoting and reviews.</p>
+
+          <h4 style="margin-top:18px">How to use</h4>
+          <ol style="color:var(--muted)"><li>Browse categories on the home or shop page</li><li>Open supplier pages to view products & contact details</li><li>Contact suppliers directly to request quotes</li></ol>
+        </div>
+      `;
+      fadeIn(app.querySelector('div'));
+    }
+
+    function renderContact(){
+      document.title = 'Connex — Contact';
+      app.innerHTML = `
+        <div style="padding:18px 0">
+          <h2>Contact & Supplier Onboarding</h2>
+          <p style="color:var(--muted)">Want to add your company as a supplier or request a demo? Use the form below or email <strong>hello@connex.example</strong></p>
+          <form onsubmit="event.preventDefault(); submitContact()" style="margin-top:14px;max-width:640px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="ct-name" placeholder="Your name / company" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef4" required />
+              <input id="ct-email" placeholder="Email" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef4" required />
+            </div>
+            <textarea id="ct-msg" placeholder="Message: products, location, phone" style="width:100%;margin-top:10px;padding:10px;border-radius:8px;border:1px solid #e6eef4" required></textarea>
+            <div style="margin-top:8px"><button class="btn">Send</button></div>
+          </form>
+        </div>
+      `;
+      fadeIn(app.querySelector('div'));
+    }
+
+    function submitContact(){
+      const name = document.getElementById('ct-name').value; const email = document.getElementById('ct-email').value; const msg = document.getElementById('ct-msg').value;
+      alert('Thanks! Your message has been recorded (prototype).\n\n' + name + '\n' + email + '\n' + msg);
+      location.hash = '#home';
+    }
+
+    function contactSupplier(id){
+      const s = data.suppliers.find(x=>x.id===id);
+      if(!s) return;
+      window.location = 'mailto:' + encodeURIComponent(s.contact) + '?subject=' + encodeURIComponent('Request for quotation from Connex');
+    }
+
+    function onFilterChange(val){ location.hash = '#shop' + (val ? '?cat=' + val : '') }
+    function applyShopSearch(){ const q = document.getElementById('shopSearch').value.trim(); if(!q) return; location.hash = '#shop?search=' + encodeURIComponent(q) }
+    function goToCategory(catId){ location.hash = '#shop?cat=' + catId }
+
+    /* router */
+    function parseHash(){
+      const hash = location.hash.replace(/^#/, '') || 'home';
+      if(hash.startsWith('supplier/')) return {view:'supplier', id: hash.split('/')[1]};
+      const [route, query] = hash.split('?');
+      const params = {};
+      if(query){ new URLSearchParams(query).forEach((v,k)=>params[k]=v); }
+      return {view: route || 'home', params};
+    }
+
+    function route(){
+      const {view, id, params} = parseHash();
+      if(view==='home') renderHome();
+      else if(view==='shop') renderShop(params);
+      else if(view==='about') renderAbout();
+      else if(view==='contact') renderContact();
+      else if(view==='supplier') renderSupplier(id);
+      else renderHome();
+
+      // basic nav highlight
+      try{ document.querySelectorAll('.nav-links a').forEach(a=> a.style.fontWeight = (a.getAttribute('href')===('#'+view) || (view==='supplier' && a.getAttribute('href')==='#shop')) ? '600' : '400') }catch(e){}
+    }
+
+    window.addEventListener('hashchange', route);
+    window.addEventListener('load', ()=>{ if(!location.hash) location.hash='#home'; else route(); });
+
+    /* scroll-to-top button logic */
+    const btn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', ()=>{
+      if(window.scrollY > 120) btn.style.display = 'block'; else btn.style.display = 'none';
+    });
+    btn.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));

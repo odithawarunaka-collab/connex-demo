@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connex — B2B Supplier Platform (Prototype)</title>
+  <meta name="description" content="Connect local businesses with suppliers — plastics, electronics, textiles and more. Single-file prototype with Home, Shop, Category views, About and Contact." />
+  <link rel="icon" type="image/x-icon" href="asessts/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div ><a class="brand" href="#home">Connex</a></div>
+        <div class="hide-mobile" style="color:var(--muted);font-size:13px">B2B supplier network</div>
+        <div class="nav-links" aria-hidden="true">
+          <a class="directions" href="#home">Home</a>
+          <a class="directions" href="#shop">Shop</a>
+          <a class="directions" href="#about">About</a>
+          <a class="directions" href="#contact">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <footer class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+      <div>© <strong>Connex</strong> — Connect local businesses with suppliers. Prototype.</div>
+    </div>
+  </footer>
+
+  <button id="scrollTopBtn" title="Back to top">↑</button>
+
+</body>
+</html>
